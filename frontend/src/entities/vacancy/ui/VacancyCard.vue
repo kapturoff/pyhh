@@ -1,0 +1,71 @@
+<template>
+  <article
+    class="bg-neutral-900/50 border border-neutral-800 rounded-xl flex items-center gap-x-4 px-4 py-3.5 cursor-pointer hover:border-neutral-700 transition-colors group"
+    @click="emit('click')"
+  >
+    <ScoreBadge :score="vacancy.score" />
+
+    <div class="flex-1 min-w-0">
+      <div class="flex items-center justify-between gap-x-3">
+        <h3
+          class="text-sm font-medium text-neutral-200 truncate group-hover:text-neutral-100 transition-colors"
+        >
+          {{ vacancy.title }}
+        </h3>
+
+        <div class="shrink-0 flex items-center gap-x-2">
+          <span
+            v-if="vacancy.has_notified"
+            class="flex items-center gap-x-1 text-xs text-neutral-500"
+          >
+            <MailCheckIcon :size="12" />
+            Отправлено
+          </span>
+        </div>
+      </div>
+
+      <p class="text-xs text-neutral-500 mt-0.5 truncate">{{ vacancy.base_info }}</p>
+
+      <div class="flex items-center gap-x-3 mt-2">
+        <button
+          v-if="relatedResume"
+          class="flex items-center gap-x-1 text-xs text-emerald-600 hover:text-emerald-400 transition-colors"
+          @click.stop="emit('view-resume', relatedResume.resume_id)"
+        >
+          <FileTextIcon :size="12" />
+          {{ relatedResume.name }}
+          <ArrowRightIcon :size="11" />
+        </button>
+
+        <span
+          v-if="vacancy.matched_phrases_count != null"
+          class="text-xs text-neutral-600"
+        >
+          {{ vacancy.matched_phrases_count }}
+          {{ pluralizeMatches(vacancy.matched_phrases_count) }}
+        </span>
+      </div>
+    </div>
+  </article>
+</template>
+
+<script setup lang="ts">
+import { ArrowRightIcon, FileTextIcon, MailCheckIcon } from "@lucide/vue";
+
+import ScoreBadge from "@/shared/ui/ScoreBadge.vue";
+import type { Resume } from "@/entities/resume";
+
+import { pluralizeMatches, type Vacancy } from "../model/types";
+
+interface VacancyCardProps {
+  vacancy: Vacancy;
+  relatedResume?: Resume | null;
+}
+
+defineProps<VacancyCardProps>();
+
+const emit = defineEmits<{
+  click: [];
+  "view-resume": [resumeId: string];
+}>();
+</script>
