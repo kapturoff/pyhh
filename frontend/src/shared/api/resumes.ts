@@ -37,6 +37,13 @@ export const resumesApi = {
 
   delete: (id: string) => apiFetch<void>(`/api/v1/resumes/${id}`, { method: "DELETE" }),
 
-  import: (id: string) =>
-    apiFetch<{ success: boolean }>(`/api/v1/resumes/${id}/import`, { method: "POST" }),
+  startImport: () =>
+    apiFetch<{ status: "started" | "already_running" }>("/api/v1/resumes/import", {
+      method: "POST",
+    }),
+
+  getImportStatus: () =>
+    apiFetch<{ status: "idle" | "running" | "error"; error: string | null }>(
+      "/api/v1/resumes/import/status",
+    ),
 };

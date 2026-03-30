@@ -11,9 +11,9 @@
           Добавить вручную
         </Button>
 
-        <Button variant="glow" @click="onSync">
-          <RefreshCwIcon :size="15" />
-          Синхронизировать с hh.ru
+        <Button variant="glow" :disabled="isSyncing" @click="onSync">
+          <RefreshCwIcon :size="15" :class="isSyncing ? 'animate-spin' : ''" />
+          {{ isSyncing ? "Синхронизация…" : "Синхронизировать с hh.ru" }}
         </Button>
       </div>
     </div>
@@ -55,7 +55,7 @@
 
 <script setup lang="ts">
 import { FileTextIcon, Loader2Icon, PlusIcon, RefreshCwIcon } from "@lucide/vue";
-import { onMounted, ref, watch } from "vue";
+import { onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import type { Resume } from "@/entities/resume";
@@ -74,6 +74,7 @@ const isLoading = ref(false);
 const showViewModal = ref(false);
 const showAddModal = ref(false);
 const selectedResume = ref<Resume | null>(null);
+const isSyncing = ref(false);
 
 function tryOpenByRouteParam(id: unknown) {
   if (!id) {
@@ -102,6 +103,19 @@ onMounted(async () => {
   }
 
   tryOpenByRouteParam(route.params.resume_id);
+
+  const { status } = await resumesApi.getImportStatus().catch(() => ({ status: "idle" as const }));
+
+  if (status === "running") {
+    isSyncing.value = true;
+    _pollImportStatus();
+  }
+});
+
+onUnmounted(() => {
+  if (_pollTimer !== null) {
+    clearTimeout(_pollTimer);
+  }
 });
 
 watch(
@@ -139,7 +153,52 @@ function onAddResume(created: Resume) {
   resumes.value.unshift(created);
 }
 
-function onSync() {
-  console.log("Sync with hh.ru");
+let _pollTimer: ReturnType<typeof setTimeout> | null = null;
+
+async function onSync() {
+  if (isSyncing.value) {
+    return;
+  }
+
+  try {
+    await resumesApi.startImport();
+  } catch (err) {
+    console.error("Failed to start import:", err);
+    return;
+  }
+
+  isSyncing.value = true;
+
+  _pollImportStatus();
+}
+
+function _pollImportStatus() {
+  _pollTimer = setTimeout(async () => {
+    try {
+      const { status } = await resumesApi.getImportStatus();
+
+      if (status === "running") {
+        _pollImportStatus();
+        return;
+      }
+
+      isSyncing.value = false;
+
+      if (status === "idle") {
+        await _reloadResumes();
+      }
+    } catch (err) {
+      console.error("Failed to poll import status:", err);
+      isSyncing.value = false;
+    }
+  }, 3000);
+}
+
+async function _reloadResumes() {
+  try {
+    resumes.value = await resumesApi.list();
+  } catch (err) {
+    console.error("Failed to reload resumes:", err);
+  }
 }
 </script>
