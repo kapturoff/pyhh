@@ -75,6 +75,11 @@ class Vacancy(Base):
     # True, если пользователь уже получил Telegram-уведомление об этой вакансии.
     has_notified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
+    # True, если вакансия архивирована (скрыта из основной выдачи).
+    is_archived: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="0"
+    )
+
     # ── Связь с резюме ────────────────────────────────────────────────────────
 
     # FK на resumes.id — наиболее подходящее резюме, подобранное на шаге matched.

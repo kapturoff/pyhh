@@ -19,9 +19,9 @@ from .prompts import (
 )
 
 # Ollama обрабатывает запросы последовательно: параллельные вызовы возвращают 429.
-# Семафор гарантирует, что в любой момент к модели идёт ровно один запрос,
+# Семафор гарантирует, что в любой момент к модели идёт ровно 3 запроса,
 # независимо от того, сколько pipeline-задач запущено одновременно.
-_semaphore = asyncio.Semaphore(2)
+_semaphore = asyncio.Semaphore(3)
 
 if TYPE_CHECKING:
     from app.models.settings import Settings

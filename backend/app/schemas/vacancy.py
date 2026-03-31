@@ -27,6 +27,7 @@ class VacancyUpdate(BaseModel):
     content: str | None = None
     status: str | None = None
     has_notified: bool | None = None
+    is_archived: bool | None = None
     related_resume: str | None = None
     score: float | None = None
     matched_phrases_count: int | None = None
@@ -44,6 +45,7 @@ class VacancyRead(BaseModel):
     content: str
     status: str
     has_notified: bool
+    is_archived: bool
     related_resume: str | None
     score: float | None
     matched_phrases_count: int | None

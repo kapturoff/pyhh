@@ -64,10 +64,24 @@
             </Checkbox>
 
             <Checkbox
-              :model-value="onlyWithDetails"
-              @update:model-value="emit('update:onlyWithDetails', $event)"
+              :model-value="onlyWithMatches"
+              @update:model-value="emit('update:onlyWithMatches', $event)"
             >
-              Только с деталями
+              Только с совпадениями
+            </Checkbox>
+
+            <Checkbox
+              :model-value="onlyWithResume"
+              @update:model-value="emit('update:onlyWithResume', $event)"
+            >
+              Только с привязанным резюме
+            </Checkbox>
+
+            <Checkbox
+              :model-value="showArchived"
+              @update:model-value="emit('update:showArchived', $event)"
+            >
+              Показывать архивированные
             </Checkbox>
           </div>
         </div>
@@ -90,7 +104,9 @@ interface FiltersPopupProps {
   resumeFilter: string;
   sortBy: string;
   onlyWithScore: boolean;
-  onlyWithDetails: boolean;
+  onlyWithMatches: boolean;
+  onlyWithResume: boolean;
+  showArchived: boolean;
 }
 
 const props = defineProps<FiltersPopupProps>();
@@ -99,14 +115,21 @@ const emit = defineEmits<{
   "update:resumeFilter": [value: string];
   "update:sortBy": [value: string];
   "update:onlyWithScore": [value: boolean];
-  "update:onlyWithDetails": [value: boolean];
+  "update:onlyWithMatches": [value: boolean];
+  "update:onlyWithResume": [value: boolean];
+  "update:showArchived": [value: boolean];
 }>();
 
 const isOpen = ref(false);
 const containerRef = ref<HTMLElement | null>(null);
 
 const hasActiveFilters = computed(
-  () => props.resumeFilter !== "" || props.onlyWithScore || props.onlyWithDetails,
+  () =>
+    props.resumeFilter !== "" ||
+    props.onlyWithScore ||
+    props.onlyWithMatches ||
+    props.onlyWithResume ||
+    props.showArchived,
 );
 
 function onClickOutside(event: MouseEvent) {

@@ -5,6 +5,7 @@ export interface Vacancy {
   base_info: string;
   content: string;
   has_notified: boolean;
+  is_archived: boolean;
   related_resume?: string;
   matched_phrases_count?: number;
   keywords_to_add?: string[];

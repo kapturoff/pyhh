@@ -42,6 +42,7 @@ def _to_read(obj: Vacancy) -> VacancyRead:
         content=obj.content,
         status=obj.status,
         has_notified=obj.has_notified,
+        is_archived=obj.is_archived,
         related_resume=related_resume,
         score=obj.score,
         matched_phrases_count=obj.matched_phrases_count,
@@ -59,10 +60,15 @@ def list_vacancies(
     db: Session,
     resume_id: str | None = None,
     has_notified: bool | None = None,
+    show_archived: bool = False,
     only_with_score: bool | None = None,
-    only_with_details: bool | None = None,
+    only_with_matches: bool | None = None,
+    only_with_resume: bool | None = None,
 ) -> list[VacancyRead]:
     q = db.query(Vacancy)
+
+    if not show_archived:
+        q = q.filter(Vacancy.is_archived == False)  # noqa: E712
 
     if resume_id is not None:
         resume = db.query(Resume).filter(Resume.resume_id == resume_id).first()
@@ -74,7 +80,10 @@ def list_vacancies(
     if only_with_score:
         q = q.filter(Vacancy.score.is_not(None))
 
-    if only_with_details:
+    if only_with_matches:
+        q = q.filter(Vacancy.matched_phrases_count.is_not(None))
+
+    if only_with_resume:
         q = q.filter(Vacancy.related_resume_id.is_not(None))
 
     return [_to_read(v) for v in q.order_by(Vacancy.created_at.desc()).all()]
@@ -125,6 +134,9 @@ def update_vacancy(db: Session, vacancy_id: str, payload: VacancyUpdate) -> Vaca
 
     if payload.has_notified is not None:
         obj.has_notified = payload.has_notified
+
+    if payload.is_archived is not None:
+        obj.is_archived = payload.is_archived
 
     if payload.related_resume is not None:
         resume = _resolve_resume(payload.related_resume, db)

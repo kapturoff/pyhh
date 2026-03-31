@@ -14,8 +14,12 @@ router = APIRouter(prefix="/vacancies", tags=["vacancies"])
 def list_vacancies(
     resume_id: str | None = Query(None, description="Filter by related resume_id"),
     has_notified: bool | None = Query(None),
+    show_archived: bool = Query(False, description="Include archived vacancies"),
     only_with_score: bool | None = Query(None, description="Exclude vacancies without a score"),
-    only_with_details: bool | None = Query(
+    only_with_matches: bool | None = Query(
+        None, description="Exclude vacancies without phrase matches"
+    ),
+    only_with_resume: bool | None = Query(
         None, description="Exclude vacancies without a linked resume"
     ),
     db: Session = Depends(get_db),
@@ -24,8 +28,10 @@ def list_vacancies(
         db,
         resume_id=resume_id,
         has_notified=has_notified,
+        show_archived=show_archived,
         only_with_score=only_with_score,
-        only_with_details=only_with_details,
+        only_with_matches=only_with_matches,
+        only_with_resume=only_with_resume,
     )
 
 

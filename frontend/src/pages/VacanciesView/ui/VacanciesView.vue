@@ -18,7 +18,9 @@
           v-model:resume-filter="resumeFilter"
           v-model:sort-by="sortBy"
           v-model:only-with-score="onlyWithScore"
-          v-model:only-with-details="onlyWithDetails"
+          v-model:only-with-matches="onlyWithMatches"
+          v-model:only-with-resume="onlyWithResume"
+          v-model:show-archived="showArchived"
           :resumes="resumes"
         />
       </div>
@@ -37,6 +39,7 @@
           :related-resume="vacancy.related_resume ? resumeMap[vacancy.related_resume] : null"
           @click="openVacancy(vacancy)"
           @view-resume="onViewResume"
+          @archive="onArchive"
         />
       </div>
 
@@ -90,18 +93,28 @@ const resumeMap = computed(() => Object.fromEntries(resumes.value.map((r) => [r.
 const resumeFilter = ref("");
 const sortBy = ref<"score" | "matches">("score");
 const onlyWithScore = ref(false);
-const onlyWithDetails = ref(false);
+const onlyWithMatches = ref(false);
+const onlyWithResume = ref(false);
+const showArchived = ref(false);
 
 const filteredVacancies = computed(() => {
-  let list = resumeFilter.value
-    ? vacancies.value.filter((v) => v.related_resume === resumeFilter.value)
-    : vacancies.value;
+  let list = showArchived.value
+    ? vacancies.value
+    : vacancies.value.filter((v) => !v.is_archived);
+
+  if (resumeFilter.value) {
+    list = list.filter((v) => v.related_resume === resumeFilter.value);
+  }
 
   if (onlyWithScore.value) {
     list = list.filter((v) => v.score != null);
   }
 
-  if (onlyWithDetails.value) {
+  if (onlyWithMatches.value) {
+    list = list.filter((v) => v.matched_phrases_count != null);
+  }
+
+  if (onlyWithResume.value) {
     list = list.filter((v) => v.related_resume != null);
   }
 
@@ -136,11 +149,33 @@ async function loadData() {
   isLoading.value = true;
 
   try {
-    [vacancies.value, resumes.value] = await Promise.all([vacanciesApi.list(), resumesApi.list()]);
+    [vacancies.value, resumes.value] = await Promise.all([
+      vacanciesApi.list({ show_archived: true }),
+      resumesApi.list(),
+    ]);
   } catch (err) {
     console.error("Failed to load vacancies:", err);
   } finally {
     isLoading.value = false;
+  }
+}
+
+async function onArchive(vacancyId: string) {
+  const vacancy = vacancies.value.find((v) => v.vacancy_id === vacancyId);
+
+  if (!vacancy) {
+    return;
+  }
+
+  const newArchived = !vacancy.is_archived;
+
+  vacancy.is_archived = newArchived;
+
+  try {
+    await vacanciesApi.patch(vacancyId, { is_archived: newArchived });
+  } catch (err) {
+    console.error("Failed to archive vacancy:", err);
+    vacancy.is_archived = !newArchived;
   }
 }
 

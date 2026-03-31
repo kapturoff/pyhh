@@ -9,18 +9,41 @@
       <div class="flex items-center justify-between gap-x-3">
         <h3
           class="text-sm font-medium text-neutral-200 truncate group-hover:text-neutral-100 transition-colors"
+          :class="{ 'opacity-50': vacancy.is_archived }"
         >
           {{ vacancy.title }}
         </h3>
 
-        <div class="shrink-0 flex items-center gap-x-2">
+        <div class="shrink-0 flex items-center gap-x-1">
           <span
             v-if="vacancy.has_notified"
-            class="flex items-center gap-x-1 text-xs text-neutral-500"
+            class="flex items-center gap-x-1 text-xs text-neutral-500 mr-1"
           >
             <MailCheckIcon :size="12" />
             Отправлено
           </span>
+
+          <a
+            v-if="hhUrl"
+            :href="hhUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded-md text-neutral-600 hover:text-neutral-300 hover:bg-neutral-800"
+            title="Открыть на hh.ru"
+            @click.stop
+          >
+            <ExternalLinkIcon :size="13" />
+          </a>
+
+          <button
+            class="opacity-0 group-hover:opacity-100 transition-all p-1 rounded-md text-neutral-600 hover:bg-neutral-800"
+            :class="vacancy.is_archived ? 'hover:text-emerald-400' : 'hover:text-neutral-300'"
+            :title="vacancy.is_archived ? 'Разархивировать' : 'Архивировать'"
+            @click.stop="emit('archive', vacancy.vacancy_id)"
+          >
+            <ArchiveRestoreIcon v-if="vacancy.is_archived" :size="13" />
+            <ArchiveIcon v-else :size="13" />
+          </button>
         </div>
       </div>
 
@@ -50,7 +73,15 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowRightIcon, FileTextIcon, MailCheckIcon } from "@lucide/vue";
+import { computed } from "vue";
+import {
+  ArchiveIcon,
+  ArchiveRestoreIcon,
+  ArrowRightIcon,
+  ExternalLinkIcon,
+  FileTextIcon,
+  MailCheckIcon,
+} from "@lucide/vue";
 
 import ScoreBadge from "@/shared/ui/ScoreBadge.vue";
 import type { Resume } from "@/entities/resume";
@@ -62,10 +93,17 @@ interface VacancyCardProps {
   relatedResume?: Resume | null;
 }
 
-defineProps<VacancyCardProps>();
+const props = defineProps<VacancyCardProps>();
 
 const emit = defineEmits<{
   click: [];
   "view-resume": [resumeId: string];
+  archive: [vacancyId: string];
 }>();
+
+const hhUrl = computed(() => {
+  const id = props.vacancy.vacancy_id;
+
+  return /^\d+$/.test(id) ? `https://hh.ru/vacancy/${id}` : null;
+});
 </script>
