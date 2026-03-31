@@ -218,8 +218,8 @@ def _upsert_resume(resume_id: str, name: str, content: str) -> None:
                 content=content,
                 is_imported=True,
                 used_in_vacancy_search=True,
-                experience="3-6 лет",
-                work_type=["Удаленно"],
+                experience="От 3 до 6 лет",
+                work_type=["Удалённо"],
             )
 
             db.add(obj)

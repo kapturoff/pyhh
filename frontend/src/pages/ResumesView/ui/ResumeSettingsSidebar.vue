@@ -107,7 +107,9 @@ const localUsedInVacancySearch = ref(props.usedInVacancySearch);
 watch(
   () => props.settings,
   (val) => {
-    localSettings.value = { ...val, work_type: [...val.work_type] };
+    if (JSON.stringify(val) !== JSON.stringify(localSettings.value)) {
+      localSettings.value = { ...val, work_type: [...val.work_type] };
+    }
   },
   { deep: true },
 );
