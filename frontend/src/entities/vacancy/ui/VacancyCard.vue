@@ -1,11 +1,11 @@
 <template>
   <article
-    class="bg-neutral-900/50 border border-neutral-800 rounded-xl flex items-center gap-x-4 px-4 py-3.5 cursor-pointer hover:border-neutral-700 transition-colors group"
+    class="max-w-full bg-neutral-900/50 border border-neutral-800 rounded-xl flex items-center gap-x-4 px-4 py-3.5 cursor-pointer hover:border-neutral-700 transition-colors group"
     @click="emit('click')"
   >
     <ScoreBadge :score="vacancy.score" />
 
-    <div class="flex-1 min-w-0">
+    <div class="flex-1 min-w-0 max-w-full">
       <div class="flex items-center justify-between gap-x-3">
         <h3
           class="text-sm font-medium text-neutral-200 truncate group-hover:text-neutral-100 transition-colors"
@@ -24,7 +24,7 @@
         </div>
       </div>
 
-      <p class="text-xs text-neutral-500 mt-0.5 truncate">{{ vacancy.base_info }}</p>
+      <p class="text-xs text-neutral-500 mt-0.5 truncate max-w-4xl text-wrap overflow-hidden">{{ vacancy.base_info }}</p>
 
       <div class="flex items-center gap-x-3 mt-2">
         <button

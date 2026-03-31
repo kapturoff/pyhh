@@ -1,30 +1,26 @@
 <template>
-  <div class="h-full flex flex-col overflow-hidden relative">
+  <div class="max-w-full h-full flex flex-col overflow-hidden relative">
     <div
       class="shrink-0 flex items-center justify-between px-8 py-4 border-b border-neutral-800 bg-neutral-950/90 backdrop-blur-sm sticky top-0 z-10"
     >
       <h1 class="text-lg font-semibold text-neutral-100">Вакансии</h1>
 
-      <div class="flex items-center gap-x-6">
-        <div class="flex items-center gap-x-2">
-          <span class="text-xs text-neutral-500 shrink-0">Сортировка</span>
+      <div class="flex items-center gap-x-2">
+        <button
+          class="text-neutral-500 hover:text-neutral-200 transition-colors cursor-pointer p-1.5 rounded-lg hover:bg-neutral-800/60"
+          title="Обновить список"
+          @click="loadData"
+        >
+          <RefreshCwIcon :size="16" :class="{ 'animate-spin': isLoading }" />
+        </button>
 
-          <Select v-model="sortBy" class="w-48">
-            <option value="score">По оценке ИИ</option>
-            <option value="matches">По совпадениям</option>
-          </Select>
-        </div>
-
-        <div class="flex items-center gap-x-2">
-          <span class="text-xs text-neutral-500 shrink-0">Резюме</span>
-
-          <Select v-model="resumeFilter" class="w-56">
-            <option value="">Все вакансии</option>
-            <option v-for="resume in resumes" :key="resume.resume_id" :value="resume.resume_id">
-              {{ resume.name }}
-            </option>
-          </Select>
-        </div>
+        <FiltersPopup
+          v-model:resume-filter="resumeFilter"
+          v-model:sort-by="sortBy"
+          v-model:only-with-score="onlyWithScore"
+          v-model:only-with-details="onlyWithDetails"
+          :resumes="resumes"
+        />
       </div>
     </div>
 
@@ -69,7 +65,7 @@
 </template>
 
 <script setup lang="ts">
-import { BriefcaseIcon, Loader2Icon } from "@lucide/vue";
+import { BriefcaseIcon, Loader2Icon, RefreshCwIcon } from "@lucide/vue";
 import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
@@ -78,7 +74,7 @@ import type { Vacancy } from "@/entities/vacancy";
 import { VacancyCard } from "@/entities/vacancy";
 import { resumesApi } from "@/shared/api/resumes";
 import { vacanciesApi } from "@/shared/api/vacancies";
-import Select from "@/shared/ui/Select.vue";
+import FiltersPopup from "@/shared/ui/FiltersPopup.vue";
 
 import VacancyModal from "./VacancyModal.vue";
 
@@ -93,11 +89,21 @@ const resumeMap = computed(() => Object.fromEntries(resumes.value.map((r) => [r.
 
 const resumeFilter = ref("");
 const sortBy = ref<"score" | "matches">("score");
+const onlyWithScore = ref(false);
+const onlyWithDetails = ref(false);
 
 const filteredVacancies = computed(() => {
-  const list = resumeFilter.value
+  let list = resumeFilter.value
     ? vacancies.value.filter((v) => v.related_resume === resumeFilter.value)
     : vacancies.value;
+
+  if (onlyWithScore.value) {
+    list = list.filter((v) => v.score != null);
+  }
+
+  if (onlyWithDetails.value) {
+    list = list.filter((v) => v.related_resume != null);
+  }
 
   return [...list].sort((a, b) => {
     if (sortBy.value === "matches") {
@@ -126,7 +132,7 @@ function tryOpenByRouteParam(id: unknown) {
   }
 }
 
-onMounted(async () => {
+async function loadData() {
   isLoading.value = true;
 
   try {
@@ -136,7 +142,10 @@ onMounted(async () => {
   } finally {
     isLoading.value = false;
   }
+}
 
+onMounted(async () => {
+  await loadData();
   tryOpenByRouteParam(route.params.vacancy_id);
 });
 

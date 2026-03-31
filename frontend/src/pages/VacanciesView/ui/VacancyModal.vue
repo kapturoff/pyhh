@@ -20,6 +20,17 @@
               Отправлено в Telegram
             </span>
 
+            <a
+              v-if="hhUrl"
+              :href="hhUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-neutral-500 hover:text-neutral-200 transition-colors cursor-pointer p-1.5 rounded-lg hover:bg-neutral-800/60"
+              title="Открыть на hh.ru"
+            >
+              <ExternalLinkIcon :size="16" />
+            </a>
+
             <button
               class="text-neutral-500 hover:text-neutral-200 transition-colors cursor-pointer p-1.5 rounded-lg hover:bg-neutral-800/60"
               @click="isOpen = false"
@@ -29,7 +40,7 @@
           </div>
         </div>
 
-        <p class="text-xs text-neutral-500 mt-0.5">{{ vacancy.base_info }}</p>
+        <p class="text-xs text-neutral-500 max-w-4xl text-nowrap truncate overflow-hidden mt-0.5">{{ vacancy.base_info }}</p>
       </div>
     </div>
 
@@ -40,7 +51,7 @@
         </p>
       </div>
 
-      <aside class="w-80 shrink-0 border-l border-neutral-800 flex flex-col overflow-y-auto">
+      <aside v-if="hasSidebarContent" class="w-80 shrink-0 border-l border-neutral-800 flex flex-col overflow-y-auto">
         <div class="flex flex-col gap-y-6 px-5 py-5">
           <div v-if="vacancy.pros?.length || vacancy.cons?.length" class="flex flex-col gap-y-4">
             <div v-if="vacancy.pros?.length">
@@ -52,10 +63,7 @@
                   :key="i"
                   class="flex items-start gap-x-2 text-sm text-neutral-300"
                 >
-                  <CheckIcon
-                    class="size-3.5 text-emerald-500 mt-0.5 shrink-0"
-                    :size="14"
-                  />
+                  <CheckIcon class="size-3.5 text-emerald-500 mt-0.5 shrink-0" :size="14" />
                   <span>{{ pro }}</span>
                 </li>
               </ul>
@@ -70,17 +78,17 @@
                   :key="i"
                   class="flex items-start gap-x-2 text-sm text-neutral-300"
                 >
-                  <XIcon
-                    class="size-3.5 text-red-500 mt-0.5 shrink-0"
-                    :size="14"
-                  />
+                  <XIcon class="size-3.5 text-red-500 mt-0.5 shrink-0" :size="14" />
                   <span>{{ con }}</span>
                 </li>
               </ul>
             </div>
           </div>
 
-          <div v-if="vacancy.matched_phrases_count != null" class="border-t border-neutral-800/60 pt-5">
+          <div
+            v-if="vacancy.matched_phrases_count != null"
+            class="border-t border-neutral-800/60 pt-5"
+          >
             <p class="text-xs uppercase tracking-wide text-neutral-600 mb-2">Совпадений с резюме</p>
 
             <p class="text-2xl font-bold text-neutral-200 tabular-nums">
@@ -91,20 +99,11 @@
             </p>
           </div>
 
-          <div
-            v-if="vacancy.keywords_to_add?.length"
-            class="border-t border-neutral-800/60 pt-5"
-          >
-            <p class="text-xs uppercase tracking-wide text-neutral-600 mb-2.5">
-              Добавить в резюме
-            </p>
+          <div v-if="vacancy.keywords_to_add?.length" class="border-t border-neutral-800/60 pt-5">
+            <p class="text-xs uppercase tracking-wide text-neutral-600 mb-2.5">Добавить в резюме</p>
 
             <div class="flex flex-wrap gap-1.5">
-              <Tag
-                v-for="kw in vacancy.keywords_to_add"
-                :key="kw"
-                variant="neutral"
-              >
+              <Tag v-for="kw in vacancy.keywords_to_add" :key="kw" variant="neutral">
                 {{ kw }}
               </Tag>
             </div>
@@ -114,9 +113,7 @@
             v-if="vacancy.experience_examples_to_add?.length"
             class="border-t border-neutral-800/60 pt-5"
           >
-            <p class="text-xs uppercase tracking-wide text-neutral-600 mb-2.5">
-              Примеры из опыта
-            </p>
+            <p class="text-xs uppercase tracking-wide text-neutral-600 mb-2.5">Примеры из опыта</p>
 
             <ul class="flex flex-col gap-y-2.5">
               <li
@@ -137,9 +134,14 @@
               class="w-full flex justify-center text-sm"
               @click="emit('view-resume', relatedResume.resume_id)"
             >
-              <FileTextIcon :size="14" />
-              {{ relatedResume.name }}
-              <ArrowRightIcon :size="13" class="ml-auto" />
+              <FileTextIcon :size="14" class="shrink-0" />
+              <span
+                :title="relatedResume.name"
+                class="block truncate max-w-full text-nowrap overflow-hidden"
+              >
+                {{ relatedResume.name }}
+              </span>
+              <ArrowRightIcon :size="13" class="ml-auto shrink-0" />
             </Button>
           </div>
         </div>
@@ -149,15 +151,22 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from "vue";
-import { ArrowRightIcon, CheckIcon, FileTextIcon, MailCheckIcon, XIcon } from "@lucide/vue";
+import {
+  ArrowRightIcon,
+  CheckIcon,
+  ExternalLinkIcon,
+  FileTextIcon,
+  MailCheckIcon,
+  XIcon,
+} from "@lucide/vue";
+import { computed, ref, watch } from "vue";
 
+import type { Resume } from "@/entities/resume";
+import { pluralizeMatches, type Vacancy } from "@/entities/vacancy";
 import Button from "@/shared/ui/Button.vue";
 import Modal from "@/shared/ui/Modal.vue";
 import ScoreBadge from "@/shared/ui/ScoreBadge.vue";
 import Tag from "@/shared/ui/Tag.vue";
-import type { Resume } from "@/entities/resume";
-import { pluralizeMatches, type Vacancy } from "@/entities/vacancy";
 
 interface VacancyModalProps {
   modelValue: boolean;
@@ -173,6 +182,29 @@ const emit = defineEmits<{
 }>();
 
 const isOpen = ref(props.modelValue);
+
+const hasSidebarContent = computed(() => {
+  const v = props.vacancy;
+
+  return (
+    v.pros?.length ||
+    v.cons?.length ||
+    v.matched_phrases_count != null ||
+    v.keywords_to_add?.length ||
+    v.experience_examples_to_add?.length ||
+    props.relatedResume
+  );
+});
+
+const hhUrl = computed(() => {
+  const id = props.vacancy.vacancy_id;
+
+  if (/^\d+$/.test(id)) {
+    return `https://hh.ru/vacancy/${id}`;
+  }
+
+  return null;
+});
 
 watch(
   () => props.modelValue,
