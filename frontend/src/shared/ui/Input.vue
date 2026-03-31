@@ -2,6 +2,7 @@
   <input
     v-bind="$attrs"
     :value="modelValue"
+    :name="name"
     :class="[
       'w-full bg-neutral-900 border rounded-lg px-3 py-2',
       'text-neutral-50 placeholder:text-neutral-600 text-sm',
@@ -20,6 +21,7 @@ defineOptions({ inheritAttrs: false });
 interface InputProps {
   modelValue?: string | number;
   hasError?: boolean;
+  name?: string;
 }
 
 withDefaults(defineProps<InputProps>(), {

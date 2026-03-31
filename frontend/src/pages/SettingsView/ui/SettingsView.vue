@@ -57,6 +57,7 @@
             <PasswordInput
               v-model="botToken"
               placeholder="123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11"
+              name="bot-token"
             />
           </FormField>
 
@@ -64,7 +65,7 @@
             label="ID чата"
             description="Идентификатор чата, в который бот будет отправлять уведомления. Можно узнать через @userinfobot или @getidsbot."
           >
-            <Input v-model="chatId" placeholder="123456789" />
+            <Input name="telegram-chat-id" v-model="chatId" placeholder="123456789" />
           </FormField>
         </FormSection>
 

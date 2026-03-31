@@ -42,7 +42,7 @@ class Settings(Base):
     ollama_host: Mapped[str] = mapped_column(String, nullable=False, default="http://localhost:11434")
 
     # Название модели, загруженной на Ollama-сервере, например "llama3.2".
-    ollama_model: Mapped[str] = mapped_column(String, nullable=False, default="llama3.2")
+    ollama_model: Mapped[str] = mapped_column(String, nullable=False, default="minimax-m2.7:cloud")
 
     # Дополнительный текст, добавляемый к промпту при оценке вакансии.
     llm_instructions: Mapped[str] = mapped_column(Text, nullable=False, default="")

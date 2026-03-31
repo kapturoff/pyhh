@@ -3,6 +3,7 @@
     <input
       v-bind="$attrs"
       :value="modelValue"
+      :name="name"
       :type="visible ? 'text' : 'password'"
       :class="[
         'w-full bg-neutral-900 border rounded-lg px-3 py-2 pr-9',
@@ -33,6 +34,7 @@ defineOptions({ inheritAttrs: false });
 
 interface PasswordInputProps {
   modelValue?: string;
+  name?: string;
 }
 
 defineProps<PasswordInputProps>();
