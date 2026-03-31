@@ -8,12 +8,24 @@ from app.api.v1.router import router as api_v1_router
 from app.core.config import settings
 from app.db.base import Base
 from app.db.session import engine
+from app.services import hh_search_service, scheduler
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     Base.metadata.create_all(bind=engine)
+
+    # Восстанавливаем незавершённые pipeline после перезапуска.
+    # hh_search_service уже импортирован выше — SQLAlchemy-хуки зарегистрированы.
+    await hh_search_service.recover_stuck_pipelines()
+
+    # Запускаем планировщик поиска вакансий.
+    scheduler.start_scheduler()
+
     yield
+
+    # Корректно останавливаем планировщик при завершении.
+    await scheduler.stop_scheduler()
 
 
 application = FastAPI(

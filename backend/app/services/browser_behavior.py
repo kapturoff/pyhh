@@ -80,6 +80,39 @@ class HumanBehavior:
         await page.mouse.move(x, y, steps=randint(5, 15))
         await page.mouse.click(x, y, delay=randint(*_CLICK_DELAY_MS))
 
+    async def scroll_until_found(
+        self,
+        page: Page,
+        locator: str,
+        index: int,
+    ) -> Locator | None:
+        """
+        Прокручивает страницу вниз, пока элемент с заданным ``index`` не появится в DOM,
+        или пока не достигнут конец страницы.
+
+        Возвращает ``Locator`` на найденный элемент или ``None`` если дошли до конца.
+        Используется для постепенного обхода списка вакансий без предварительной
+        загрузки всего DOM.
+        """
+
+        while True:
+            count = await page.locator(locator).count()
+
+            if count > index:
+                return page.locator(locator).nth(index)
+
+            # Пробуем прокрутить — вдруг подгрузятся новые элементы.
+            prev_scroll_y: float = await page.evaluate("window.scrollY") or 0
+
+            await page.mouse.wheel(0, randint(*_SCROLL_STEP_PX))
+            await self.random_wait(page, "scroll")
+
+            scroll_y: float = await page.evaluate("window.scrollY") or 0
+
+            if scroll_y == prev_scroll_y:
+                # Страница не прокрутилась — мы на самом дне.
+                return None
+
     async def scroll_to_the_bottom(self, page: Page, locator: str | Locator) -> None:
         """
         Прокручивает страницу вниз до тех пор, пока нижняя граница элемента

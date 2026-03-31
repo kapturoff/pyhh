@@ -12,7 +12,6 @@
 """
 
 import asyncio
-import logging
 import os
 import tempfile
 from enum import Enum
@@ -24,10 +23,9 @@ from app.db.session import SessionLocal
 from app.models.resume import Resume
 from app.services.browser_behavior import behavior
 from app.utils.cv_cleaner import CvCleaner
+from app.utils.logger import get_logger
 
-logger = logging.getLogger(__name__)
-logger.setLevel(logging.DEBUG)
-logger.addHandler(logging.StreamHandler())
+logger = get_logger(__name__)
 
 _cleaner = CvCleaner()
 

@@ -1,5 +1,5 @@
 <template>
-  <aside class="bg-neutral-950 w-64 h-full px-1 flex flex-col py-6 shadow-xl border-r border-neutral-900">
+  <aside class="bg-neutral-950 shrink-0 w-64 h-full px-1 flex flex-col py-6 shadow-xl border-r border-neutral-900">
     <nav class="flex-1">
       <ul class="space-y-0">
         <li v-for="(item, idx) in navItems" :key="idx">
@@ -34,9 +34,9 @@ interface NavItem {
 
 const navItems = ref<NavItem[]>([
   { label: "Главная страница", href: "/", icon: HomeIcon },
-  { label: "Настройки", href: "/settings", icon: SettingsIcon },
   { label: "Резюме", href: "/resumes", icon: FileIcon },
   { label: "Вакансии", href: "/vacancies", icon: BriefcaseIcon },
+  { label: "Настройки", href: "/settings", icon: SettingsIcon },
 ]);
 
 const route = useRoute();

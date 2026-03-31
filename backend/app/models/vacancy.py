@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from enum import Enum
 from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, JSON, String, Text
@@ -11,11 +12,40 @@ if TYPE_CHECKING:
     from app.models.resume import Resume
 
 
+class VacancyStatus(str, Enum):
+    """Стадии pipeline обработки вакансии.
+
+    Переходы:
+      new → scored → matched → detailed → notified
+    При сбое pipeline статус остаётся на последнем успешно завершённом шаге,
+    и recovery-механизм продолжает с него.
+    """
+
+    # Только что найдена: title + content сохранены, оценки ещё нет.
+    new = "new"
+
+    # Ollama выставила общую оценку (score), резюме ещё не подобрано.
+    scored = "scored"
+
+    # Лучшее резюме найдено и прикреплено (related_resume_id заполнен).
+    matched = "matched"
+
+    # Детальный анализ завершён (pros, cons, keywords_to_add и пр. заполнены).
+    detailed = "detailed"
+
+    # Telegram-уведомление отправлено; pipeline завершён.
+    notified = "notified"
+
+
 class Vacancy(Base):
     """Вакансия, найденная на hh.ru или добавленная вручную.
 
-    После LLM-оценки заполняются поля score, pros, cons, keywords_to_add
-    и experience_examples_to_add. До оценки они равны NULL.
+    Pipeline обработки:
+      1. new      — вакансия найдена и сохранена
+      2. scored   — Ollama оценила вакансию по общим критериям
+      3. matched  — выбрано наиболее подходящее резюме
+      4. detailed — Ollama провела детальный анализ пары резюме–вакансия
+      5. notified — Telegram-уведомление отправлено
     """
 
     __tablename__ = "vacancies"
@@ -30,7 +60,10 @@ class Vacancy(Base):
     # Название должности из объявления.
     title: Mapped[str] = mapped_column(String, nullable=False)
 
-    # Итоговая оценка соответствия вакансии профилю (0–10), проставляется LLM.
+    # Текущий статус pipeline обработки.
+    status: Mapped[str] = mapped_column(String, nullable=False, default=VacancyStatus.new)
+
+    # Итоговая оценка вакансии (0–100), проставляется Ollama на шаге scored.
     score: Mapped[float | None] = mapped_column(Float, nullable=True)
 
     # Краткая сводка: компания, город, зарплата и т.п. (plain text / markdown).
@@ -44,7 +77,7 @@ class Vacancy(Base):
 
     # ── Связь с резюме ────────────────────────────────────────────────────────
 
-    # FK на resumes.id — резюме, под которое искалась вакансия.
+    # FK на resumes.id — наиболее подходящее резюме, подобранное на шаге matched.
     related_resume_id: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("resumes.id"), nullable=True
     )
@@ -52,8 +85,11 @@ class Vacancy(Base):
 
     # ── Результаты LLM-анализа ────────────────────────────────────────────────
 
-    # Количество ключевых слов из резюме, найденных в тексте вакансии.
+    # Количество ключевых слов из вакансии, найденных в резюме (точное совпадение).
     matched_phrases_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+    # Количество требований вакансии, которых нет в резюме.
+    unmatched_phrases_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     # Ключевые слова, которых нет в резюме, но требует вакансия.
     # Пример: ["Kafka", "gRPC"]

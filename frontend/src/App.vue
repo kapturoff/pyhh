@@ -7,7 +7,7 @@
     >
       <Sidebar />
 
-      <div class="flex-1 h-full bg-neutral-950">
+      <div class="max-w-full flex-1 h-full bg-neutral-950">
         <router-view v-slot="{ Component }">
           <transition name="blur">
             <component :is="Component" />

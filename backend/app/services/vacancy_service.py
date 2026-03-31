@@ -40,10 +40,12 @@ def _to_read(obj: Vacancy) -> VacancyRead:
         title=obj.title,
         base_info=obj.base_info,
         content=obj.content,
+        status=obj.status,
         has_notified=obj.has_notified,
         related_resume=related_resume,
         score=obj.score,
         matched_phrases_count=obj.matched_phrases_count,
+        unmatched_phrases_count=obj.unmatched_phrases_count,
         keywords_to_add=obj.keywords_to_add,
         experience_examples_to_add=obj.experience_examples_to_add,
         pros=obj.pros,
@@ -57,6 +59,8 @@ def list_vacancies(
     db: Session,
     resume_id: str | None = None,
     has_notified: bool | None = None,
+    only_with_score: bool | None = None,
+    only_with_details: bool | None = None,
 ) -> list[VacancyRead]:
     q = db.query(Vacancy)
 
@@ -66,6 +70,12 @@ def list_vacancies(
 
     if has_notified is not None:
         q = q.filter(Vacancy.has_notified == has_notified)
+
+    if only_with_score:
+        q = q.filter(Vacancy.score.is_not(None))
+
+    if only_with_details:
+        q = q.filter(Vacancy.related_resume_id.is_not(None))
 
     return [_to_read(v) for v in q.order_by(Vacancy.created_at.desc()).all()]
 
@@ -78,10 +88,12 @@ def create_vacancy(db: Session, payload: VacancyCreate) -> VacancyRead:
         title=payload.title,
         base_info=payload.base_info,
         content=payload.content,
+        status=payload.status,
         has_notified=payload.has_notified,
         related_resume_id=resume.id if resume else None,
         score=payload.score,
         matched_phrases_count=payload.matched_phrases_count,
+        unmatched_phrases_count=payload.unmatched_phrases_count,
         keywords_to_add=payload.keywords_to_add,
         experience_examples_to_add=payload.experience_examples_to_add,
         pros=payload.pros,
@@ -123,8 +135,14 @@ def update_vacancy(db: Session, vacancy_id: str, payload: VacancyUpdate) -> Vaca
     if payload.score is not None:
         obj.score = payload.score
 
+    if payload.status is not None:
+        obj.status = payload.status
+
     if payload.matched_phrases_count is not None:
         obj.matched_phrases_count = payload.matched_phrases_count
+
+    if payload.unmatched_phrases_count is not None:
+        obj.unmatched_phrases_count = payload.unmatched_phrases_count
 
     if payload.keywords_to_add is not None:
         obj.keywords_to_add = payload.keywords_to_add
