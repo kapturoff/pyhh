@@ -22,7 +22,7 @@ def _to_read(obj: Settings) -> SettingsRead:
     return SettingsRead(
         browser={"cdp_url": obj.cdp_url},
         telegram={"bot_token": obj.telegram_bot_token, "chat_id": obj.telegram_chat_id},
-        hh={"frequency": obj.hh_frequency},
+        hh={"frequency": obj.hh_frequency, "min_score": obj.hh_min_score},
         ollama={
             "host": obj.ollama_host,
             "model": obj.ollama_model,
@@ -53,6 +53,8 @@ def update_settings(db: Session, payload: SettingsUpdate) -> SettingsRead:
     if payload.hh is not None:
         if "frequency" in payload.hh:
             obj.hh_frequency = int(payload.hh["frequency"])
+        if "min_score" in payload.hh:
+            obj.hh_min_score = max(0, min(100, int(payload.hh["min_score"])))
 
     if payload.ollama is not None:
         if "host" in payload.ollama:

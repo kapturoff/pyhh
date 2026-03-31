@@ -5,7 +5,7 @@ import { apiFetch } from "./client";
 export interface SettingsResponse {
   browser: { cdp_url: string };
   telegram: { bot_token: string; chat_id: string };
-  hh: { frequency: number };
+  hh: { frequency: number; min_score: number };
   ollama: {
     host: string;
     model: string;
@@ -18,7 +18,7 @@ export interface SettingsResponse {
 export interface SettingsUpdatePayload {
   browser?: { cdp_url?: string };
   telegram?: { bot_token?: string; chat_id?: string };
-  hh?: { frequency?: number };
+  hh?: { frequency?: number; min_score?: number };
   ollama?: {
     host?: string;
     model?: string;

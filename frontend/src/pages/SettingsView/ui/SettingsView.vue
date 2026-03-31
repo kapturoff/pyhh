@@ -87,6 +87,21 @@
               class="max-w-40"
             />
           </FormField>
+
+          <FormField
+            label="Минимальный балл для анализа"
+            description="Вакансии с общей оценкой ниже этого порога (0–100) не получают детального анализа и Telegram-уведомления. Помогает не тратить ресурсы на явно неподходящие предложения."
+          >
+            <Input
+              v-model="minScore"
+              type="number"
+              min="0"
+              max="100"
+              step="1"
+              placeholder="50"
+              class="max-w-40"
+            />
+          </FormField>
         </FormSection>
 
         <!-- ─── Оценка вакансий ─── -->
@@ -148,7 +163,7 @@ import Textarea from "@/shared/ui/Textarea.vue";
 interface FormValues {
   browser: { cdp_url: string };
   telegram: { bot_token: string; chat_id: string };
-  hh: { frequency: string };
+  hh: { frequency: string; min_score: string };
   ollama: { host: string; model: string; llm_instructions: string };
 }
 
@@ -159,7 +174,7 @@ const { defineField, handleSubmit, setValues } = useForm<FormValues>({
   initialValues: {
     browser: { cdp_url: "http://localhost:9222" },
     telegram: { bot_token: "", chat_id: "" },
-    hh: { frequency: "0" },
+    hh: { frequency: "0", min_score: "50" },
     ollama: { host: "http://localhost:11434", model: "llama3.2", llm_instructions: "" },
   },
 });
@@ -168,6 +183,7 @@ const [cdpUrl] = defineField("browser.cdp_url");
 const [botToken] = defineField("telegram.bot_token");
 const [chatId] = defineField("telegram.chat_id");
 const [frequency] = defineField("hh.frequency");
+const [minScore] = defineField("hh.min_score");
 const [ollamaHost] = defineField("ollama.host");
 const [ollamaModel] = defineField("ollama.model");
 const [llmInstructions] = defineField("ollama.llm_instructions");
@@ -179,7 +195,7 @@ onMounted(async () => {
     setValues({
       browser: { cdp_url: data.browser.cdp_url },
       telegram: { bot_token: data.telegram.bot_token, chat_id: data.telegram.chat_id },
-      hh: { frequency: String(data.hh.frequency) },
+      hh: { frequency: String(data.hh.frequency), min_score: String(data.hh.min_score) },
       ollama: {
         host: data.ollama.host,
         model: data.ollama.model,
@@ -200,7 +216,7 @@ const onSubmit = handleSubmit(async (values) => {
     await settingsApi.update({
       browser: { cdp_url: values.browser.cdp_url },
       telegram: { bot_token: values.telegram.bot_token, chat_id: values.telegram.chat_id },
-      hh: { frequency: Number(values.hh.frequency) },
+      hh: { frequency: Number(values.hh.frequency), min_score: Number(values.hh.min_score) },
       ollama: {
         host: values.ollama.host,
         model: values.ollama.model,

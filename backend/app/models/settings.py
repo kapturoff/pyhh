@@ -36,6 +36,11 @@ class Settings(Base):
     # 0 — автопоиск отключён.
     hh_frequency: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
+    # Минимальная общая оценка вакансии (0–100), при которой запускается
+    # детальный анализ (quick_match + detailed_match + Telegram-уведомление).
+    # Вакансии ниже порога переводятся сразу в notified без уведомления.
+    hh_min_score: Mapped[int] = mapped_column(Integer, nullable=False, default=50)
+
     # ── Ollama (LLM-оценка вакансий) ─────────────────────────────────────────
 
     # Адрес сервера Ollama.
