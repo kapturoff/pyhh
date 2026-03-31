@@ -12,7 +12,7 @@
 
     <div class="absolute px-10 bottom-30 w-full">
       <BlurText
-        text="Привет!"
+        :text="greeting"
         animate-by="words"
         direction="top"
         :delay="200"
@@ -20,17 +20,43 @@
       />
 
       <BlurText
-        :text="`Мы нашли ${vacanciesCount} вакансий для вас`"
+        v-if="vacanciesCount > 0"
+        :text="`Мы нашли ${vacanciesCount} ${pluralizeVacancies(vacanciesCount)} для Вас. Как прекрасно.`"
         animate-by="words"
         direction="top"
         :delay="200"
         class="text-xl opacity-50 mt-3 text-center"
       />
 
-      <RouterLink to="/vacancies">
+      <BlurText
+        v-else-if="hasSearchResumes"
+        text="Пока вакансий нет, но скоро они обязательно появятся"
+        animate-by="words"
+        direction="top"
+        :delay="200"
+        class="text-xl opacity-50 mt-3 text-center"
+      />
+
+      <BlurText
+        v-else
+        text="Давайте добавим Ваши резюме?"
+        animate-by="words"
+        direction="top"
+        :delay="200"
+        class="text-xl opacity-50 mt-3 text-center"
+      />
+
+      <RouterLink v-if="vacanciesCount > 0 || hasSearchResumes" to="/vacancies">
         <Button variant="glow" glow-custom-class="mt-8" class="duration-250">
           <ArrowRight class="size-5" />
-          Посмотреть вакансии
+          К вакансиям
+        </Button>
+      </RouterLink>
+
+      <RouterLink v-else to="/resumes">
+        <Button variant="glow" glow-custom-class="mt-8" class="duration-250">
+          <ArrowRight class="size-5" />
+          К резюме
         </Button>
       </RouterLink>
     </div>
@@ -39,12 +65,14 @@
 
 <script setup lang="ts">
 import { ArrowRight } from "@lucide/vue";
-import { onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue";
 
+import { resumesApi } from "@/shared/api/resumes";
 import { vacanciesApi } from "@/shared/api/vacancies";
 import AuroraBackground from "@/shared/ui/AuroraBackground.vue";
 import BlurText from "@/shared/ui/BlurText.vue";
 import Button from "@/shared/ui/Button.vue";
+import { pluralizeVacancies } from "@/entities/resume";
 
 const auroraRef = useTemplateRef<{ containerRef: HTMLDivElement }>("auroraRef");
 
@@ -54,15 +82,29 @@ onBeforeUnmount(() => {
   }
 });
 
+function getGreeting(): string {
+  const hour = new Date().getHours();
+
+  if (hour >= 5 && hour < 12) return "Доброе утро!";
+  if (hour >= 12 && hour < 18) return "Добрый день!";
+  if (hour >= 18 && hour < 23) return "Добрый вечер!";
+
+  return "Доброй ночи!";
+}
+
+const greeting = computed(() => getGreeting());
+
 const vacanciesCount = ref(0);
+const hasSearchResumes = ref(false);
 
 onMounted(async () => {
   try {
-    const vacancies = await vacanciesApi.list();
+    const [vacancies, resumes] = await Promise.all([vacanciesApi.list(), resumesApi.list()]);
 
     vacanciesCount.value = vacancies.length;
+    hasSearchResumes.value = resumes.some((r) => r.used_in_vacancy_search);
   } catch {
-    // счётчик остаётся 0 если бэкенд недоступен
+    // счётчики остаются 0/false если бэкенд недоступен
   }
 });
 </script>
