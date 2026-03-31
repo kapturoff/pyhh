@@ -1,6 +1,6 @@
 <template>
   <article
-    class="max-w-full bg-neutral-900/50 border border-neutral-800 rounded-xl flex items-center gap-x-4 px-4 py-3.5 cursor-pointer hover:border-neutral-700 transition-colors group"
+    class="max-w-full bg-neutral-900/50 border border-neutral-800 rounded-xl flex items-start gap-x-4 px-4 py-3.5 cursor-pointer hover:border-neutral-700 transition-colors group"
     @click="emit('click')"
   >
     <ScoreBadge :score="vacancy.score" />
