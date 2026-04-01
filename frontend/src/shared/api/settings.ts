@@ -8,6 +8,7 @@ export interface SettingsResponse {
   hh: { frequency: number; min_score: number };
   ollama: {
     host: string;
+    api_key: string;
     model: string;
     llm_instructions: string;
     technologies: TechItem[];
@@ -21,6 +22,7 @@ export interface SettingsUpdatePayload {
   hh?: { frequency?: number; min_score?: number };
   ollama?: {
     host?: string;
+    api_key?: string;
     model?: string;
     llm_instructions?: string;
     technologies?: TechItem[];

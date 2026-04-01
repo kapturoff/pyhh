@@ -24,6 +24,15 @@ def _run_migrations() -> None:
             )
             conn.commit()
 
+        rows = conn.execute(text("PRAGMA table_info(settings)")).fetchall()
+        existing = {row[1] for row in rows}
+
+        if "ollama_api_key" not in existing:
+            conn.execute(
+                text("ALTER TABLE settings ADD COLUMN ollama_api_key VARCHAR NOT NULL DEFAULT ''")
+            )
+            conn.commit()
+
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):

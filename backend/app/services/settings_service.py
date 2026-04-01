@@ -25,6 +25,7 @@ def _to_read(obj: Settings) -> SettingsRead:
         hh={"frequency": obj.hh_frequency, "min_score": obj.hh_min_score},
         ollama={
             "host": obj.ollama_host,
+            "api_key": obj.ollama_api_key,
             "model": obj.ollama_model,
             "llm_instructions": obj.llm_instructions,
             "technologies": obj.technologies or [],
@@ -59,6 +60,8 @@ def update_settings(db: Session, payload: SettingsUpdate) -> SettingsRead:
     if payload.ollama is not None:
         if "host" in payload.ollama:
             obj.ollama_host = payload.ollama["host"]
+        if "api_key" in payload.ollama:
+            obj.ollama_api_key = payload.ollama["api_key"]
         if "model" in payload.ollama:
             obj.ollama_model = payload.ollama["model"]
         if "llm_instructions" in payload.ollama:

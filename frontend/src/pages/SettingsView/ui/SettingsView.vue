@@ -113,7 +113,14 @@
             label="Адрес сервера"
             description="URL сервера Ollama, который используется для генерации оценок вакансий."
           >
-            <Input v-model="ollamaHost" placeholder="http://localhost:11434" />
+            <Input v-model="ollamaHost" placeholder="https://ollama.com" />
+          </FormField>
+
+          <FormField
+            label="API-ключ"
+            description="Токен для доступа к Ollama Cloud API. Создать ключ можно на ollama.com/settings/keys. Оставьте пустым, если собираетесь использовать локальный сервер Ollama"
+          >
+            <PasswordInput v-model="ollamaApiKey" placeholder="ollama_..." name="ollama-api-key" />
           </FormField>
 
           <FormField
@@ -164,7 +171,7 @@ interface FormValues {
   browser: { cdp_url: string };
   telegram: { bot_token: string; chat_id: string };
   hh: { frequency: string; min_score: string };
-  ollama: { host: string; model: string; llm_instructions: string };
+  ollama: { host: string; api_key: string; model: string; llm_instructions: string };
 }
 
 const technologies = ref<TechItem[]>([]);
@@ -175,7 +182,7 @@ const { defineField, handleSubmit, setValues } = useForm<FormValues>({
     browser: { cdp_url: "http://localhost:9222" },
     telegram: { bot_token: "", chat_id: "" },
     hh: { frequency: "0", min_score: "50" },
-    ollama: { host: "http://localhost:11434", model: "llama3.2", llm_instructions: "" },
+    ollama: { host: "https://ollama.com", api_key: "", model: "llama3.2", llm_instructions: "" },
   },
 });
 
@@ -185,6 +192,7 @@ const [chatId] = defineField("telegram.chat_id");
 const [frequency] = defineField("hh.frequency");
 const [minScore] = defineField("hh.min_score");
 const [ollamaHost] = defineField("ollama.host");
+const [ollamaApiKey] = defineField("ollama.api_key");
 const [ollamaModel] = defineField("ollama.model");
 const [llmInstructions] = defineField("ollama.llm_instructions");
 
@@ -198,6 +206,7 @@ onMounted(async () => {
       hh: { frequency: String(data.hh.frequency), min_score: String(data.hh.min_score) },
       ollama: {
         host: data.ollama.host,
+        api_key: data.ollama.api_key,
         model: data.ollama.model,
         llm_instructions: data.ollama.llm_instructions,
       },
@@ -219,6 +228,7 @@ const onSubmit = handleSubmit(async (values) => {
       hh: { frequency: Number(values.hh.frequency), min_score: Number(values.hh.min_score) },
       ollama: {
         host: values.ollama.host,
+        api_key: values.ollama.api_key,
         model: values.ollama.model,
         llm_instructions: values.ollama.llm_instructions,
         technologies: technologies.value,

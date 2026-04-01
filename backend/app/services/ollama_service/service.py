@@ -71,7 +71,11 @@ class OllamaService:
 
     def __init__(self, settings: "Settings") -> None:
         self._model = settings.ollama_model
-        self._client = AsyncClient(host=settings.ollama_host)
+
+        api_key = (settings.ollama_api_key or "").strip()
+        headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+        self._client = AsyncClient(host=settings.ollama_host, headers=headers)
+
         self._technologies = _parse_technologies(settings.technologies or [])
 
         # Дополнительные инструкции от пользователя для шага score_vacancy.
