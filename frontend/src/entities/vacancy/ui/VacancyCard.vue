@@ -15,14 +15,6 @@
         </h3>
 
         <div class="shrink-0 flex items-center gap-x-1">
-          <span
-            v-if="vacancy.has_notified"
-            class="flex items-center gap-x-1 text-xs text-neutral-500 mr-1"
-          >
-            <MailCheckIcon :size="12" />
-            Отправлено
-          </span>
-
           <a
             v-if="hhUrl"
             :href="hhUrl"
@@ -32,18 +24,27 @@
             title="Открыть на hh.ru"
             @click.stop
           >
-            <ExternalLinkIcon :size="13" />
+            <ExternalLinkIcon :size="16" />
           </a>
 
           <button
-            class="opacity-0 group-hover:opacity-100 transition-all p-1 rounded-md text-neutral-600 hover:bg-neutral-800"
+            class="cursor-pointer opacity-0 group-hover:opacity-100 transition-all p-1 rounded-md text-neutral-600 hover:bg-neutral-800"
             :class="vacancy.is_archived ? 'hover:text-emerald-400' : 'hover:text-neutral-300'"
             :title="vacancy.is_archived ? 'Разархивировать' : 'Архивировать'"
             @click.stop="emit('archive', vacancy.vacancy_id)"
           >
-            <ArchiveRestoreIcon v-if="vacancy.is_archived" :size="13" />
-            <ArchiveIcon v-else :size="13" />
+            <ArchiveRestoreIcon v-if="vacancy.is_archived" :size="16" />
+            <ArchiveIcon v-else :size="16" />
           </button>
+
+          <span
+            v-if="vacancy.has_notified"
+            class="ml-3 flex items-center gap-x-1.5 text-xs text-neutral-500 mr-1"
+          >
+            <div class="border-neutral-700 border-r h-4 opacity-0 group-hover:opacity-100 transition-opacity mr-3" />
+            <MailCheckIcon :size="15" class="shrink-0 text-neutral-600" />
+            Отправлено
+          </span>
         </div>
       </div>
 

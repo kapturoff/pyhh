@@ -1,5 +1,5 @@
 <template>
-  <Modal v-model="isOpen" container-class="w-full max-w-6xl h-[88vh]">
+  <Modal v-model="isOpen" container-class="w-full max-w-7xl h-[88vh]">
     <div
       class="shrink-0 flex items-start gap-x-4 px-6 py-4 border-b border-neutral-800 bg-neutral-950/90 backdrop-blur-sm"
     >
@@ -51,7 +51,7 @@
         </p>
       </div>
 
-      <aside v-if="hasSidebarContent" class="w-80 shrink-0 border-l border-neutral-800 flex flex-col overflow-y-auto">
+      <aside v-if="hasSidebarContent" class="w-md shrink-0 border-l border-neutral-800 flex flex-col overflow-y-auto">
         <div class="flex flex-col gap-y-6 px-5 py-5">
           <div v-if="vacancy.pros?.length || vacancy.cons?.length" class="flex flex-col gap-y-4">
             <div v-if="vacancy.pros?.length">

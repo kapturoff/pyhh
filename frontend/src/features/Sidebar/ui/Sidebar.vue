@@ -2,32 +2,36 @@
   <aside
     class="bg-neutral-950 shrink-0 w-64 h-full px-1 flex flex-col py-6 shadow-xl border-r border-neutral-900"
   >
-    <router-link to="/" class="flex items-center justify-center mb-6">
-      <span class="text-3xl font-light text-neutral-200">py</span>
+    <router-link to="/" class="flex items-center justify-center mt-6 mb-6 group/logo">
+      <span
+        class="group-hover/logo:filter-[drop-shadow(0_0_10px_#f0f0f0F0) filter-[drop-shadow(0_0_10px_#f0f0f0D0)] transition-[filter] text-3xl font-light bg-linear-to-r from-neutral-300 to-neutral-500 bg-clip-text text-transparent"
+      >
+        py
+      </span>
 
       <GradientText
         :colors="['#27ff64', '#34d399', '#10b981']"
         :animation-speed="3"
         :yoyo="false"
-        class-name="!font-black !mx-0 text-4xl !ml-0.5 !rounded-none"
+        class-name="!font-black !mx-0 text-4xl !ml-0.5 !rounded-none group-hover/logo:filter-[drop-shadow(0_0_10px_#27ff64A0)] filter-[drop-shadow(0_0_10px_#27ff6480)] transition-[filter] duration-1000! ease-in-out"
       >
         HH
       </GradientText>
     </router-link>
 
-    <nav class="flex-1">
+    <nav class="flex-1 mt-6">
       <ul class="space-y-0">
         <li v-for="(item, idx) in navItems" :key="idx">
           <RouterLink
             :to="item.href"
-            class="flex items-center py-2 px-4 rounded-md transition hover:bg-neutral-900/50"
+            class="flex font-medium items-center py-1.5 px-4 rounded-md transition hover:bg-neutral-900/50"
             :class="{
               'text-emerald-400': isActive(item),
-              'text-neutral-500 hover:text-neutral-200': !isActive(item),
+              'text-neutral-600 hover:text-neutral-200': !isActive(item),
             }"
           >
             <component :is="item.icon" :size="16" />
-            <span class="ml-2">{{ item.label }}</span>
+            <span class="ml-2.5">{{ item.label }}</span>
           </RouterLink>
         </li>
       </ul>
@@ -50,8 +54,8 @@ interface NavItem {
 
 const navItems = ref<NavItem[]>([
   { label: "Главная страница", href: "/", icon: HomeIcon },
-  { label: "Резюме", href: "/resumes", icon: FileIcon },
   { label: "Вакансии", href: "/vacancies", icon: BriefcaseIcon },
+  { label: "Резюме", href: "/resumes", icon: FileIcon },
   { label: "Настройки", href: "/settings", icon: SettingsIcon },
 ]);
 
