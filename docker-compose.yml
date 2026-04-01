@@ -1,0 +1,19 @@
+services:
+  backend:
+    build: ./backend
+    network_mode: host
+    environment:
+      DATABASE_URL: sqlite:////app/data/database.sqlite
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+
+  nginx:
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "80:80"
+    restart: unless-stopped

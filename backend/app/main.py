@@ -1,7 +1,10 @@
+import os
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
 import app.models
@@ -72,3 +75,9 @@ application.include_router(api_v1_router, prefix=settings.api_v1_prefix)
 @application.get("/api/health", tags=["health"])
 def health():
     return {"status": "ok"}
+
+
+_static_dir = os.environ.get("STATIC_DIR", "")
+
+if _static_dir and Path(_static_dir).is_dir():
+    application.mount("/", StaticFiles(directory=_static_dir, html=True), name="static")

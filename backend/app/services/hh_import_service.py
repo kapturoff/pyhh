@@ -176,7 +176,15 @@ async def _process_resume(page: Page, index: int) -> None:
         await behavior.click_on_element(page, page.locator(_DOWNLOAD_PDF_VARIANT))
 
     download = await dl_info.value
-    await download.save_as(pdf_path)
+
+    try:
+        await download.save_as(pdf_path)
+    except Exception as exc:
+        logger.warning(f"save_as failed ({exc}), falling back to direct download")
+        response = await page.request.get(download.url)
+
+        with open(pdf_path, "wb") as f:
+            f.write(await response.body())
 
     logger.info(f"Скачано резюме «{header_text}» ({resume_id})")
 
