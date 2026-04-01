@@ -30,7 +30,7 @@ interface ButtonProps extends /* @vue-ignore */ ButtonHTMLAttributes {
 }
 
 const defaultClassName =
-  "text-neutral-100 bg-neutral-500/10 px-5 py-1.5 rounded-xl hover:bg-neutral-500/20 transition-colors cursor-pointer flex items-center gap-x-2";
+  "text-neutral-100 bg-neutral-500/20 px-5 py-1.5 rounded-xl hover:bg-neutral-500/20 transition-colors cursor-pointer flex items-center gap-x-2";
 
 const variantClassName: Record<string, string> = {
   default: defaultClassName,

@@ -5,7 +5,7 @@
         <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" @click="onOverlayClick" />
 
         <div
-          class="relative z-10 bg-neutral-950 border border-neutral-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+          class="relative z-10 bg-neutral-900 border border-neutral-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
           :class="containerClass"
         >
           <slot />

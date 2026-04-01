@@ -1,13 +1,13 @@
 <template>
   <div
-    class="bg-[#080808] text-neutral-50 min-h-screen w-full flex justify-center items-center overflow-hidden"
+    class="bg-black bg-linear-to-br from-neutral-900/40 to-neutral-800/80 text-neutral-50 min-h-screen w-full flex justify-center items-center overflow-hidden"
   >
     <div
-      class="w-[calc(100%-6rem)] h-200 bg-old-neutral-900 rounded-xl border border-neutral-900 flex overflow-hidden shadow-xl"
+      class="w-[calc(100%-10rem)] h-200 rounded-xl border border-neutral-900 flex overflow-hidden shadow-xl"
     >
       <Sidebar />
 
-      <div class="max-w-full flex-1 h-full bg-neutral-950">
+      <div class="max-w-full flex-1 h-full bg-neutral-900">
         <router-view v-slot="{ Component }">
           <transition name="blur">
             <component :is="Component" />

@@ -1,7 +1,7 @@
 <template>
   <Modal v-model="isOpen" container-class="w-full max-w-7xl h-[85vh]">
     <div
-      class="shrink-0 flex items-center gap-x-4 px-6 py-3 border-b border-neutral-800 bg-neutral-950/90 backdrop-blur-sm"
+      class="shrink-0 flex items-center gap-x-4 px-6 py-3 border-b border-neutral-800 bg-neutral-900 backdrop-blur-sm"
     >
       <Input v-model="name" placeholder="Название резюме" class="flex-1" />
 
@@ -17,7 +17,7 @@
       <div class="flex-1 overflow-y-auto px-6 py-6 max-h-full">
         <Textarea
           v-model="content"
-          class="w-full h-full min-h-80"
+          class="w-full h-[calc(100%-1rem)] min-h-80"
           placeholder="Введите текст резюме..."
           rows="20"
         />

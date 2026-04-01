@@ -1,7 +1,7 @@
 <template>
   <Modal v-model="isOpen" container-class="w-full max-w-7xl h-[85vh]">
     <div
-      class="shrink-0 flex items-center justify-between px-6 py-4 border-b border-neutral-800 bg-neutral-950/90 backdrop-blur-sm"
+      class="shrink-0 flex items-center justify-between px-6 py-4 border-b border-neutral-800 bg-neutral-900/90 backdrop-blur-sm"
     >
       <h2 class="text-base font-semibold text-neutral-100 truncate pr-4">
         {{ resume.name }}

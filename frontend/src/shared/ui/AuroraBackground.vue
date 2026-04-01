@@ -23,7 +23,7 @@ const props = withDefaults(defineProps<AuroraProps>(), {
   blend: 0.5,
   speed: 1.0,
   intensity: 1.0,
-  className: "bg-neutral-950",
+  className: "bg-neutral-900",
   style: () => ({}),
 });
 
@@ -159,7 +159,7 @@ const initAurora = () => {
   gl.clearColor(0, 0, 0, 0);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  gl.canvas.style.backgroundColor = "#0a0a0a";
+  gl.canvas.style.backgroundColor = "transparent";
 
   // eslint-disable-next-line prefer-const
   let program: Program | undefined;

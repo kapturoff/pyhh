@@ -1,7 +1,7 @@
 <template>
   <div class="max-w-full h-full flex flex-col overflow-hidden relative">
     <div
-      class="shrink-0 flex items-center justify-between px-8 py-4 border-b border-neutral-800 bg-neutral-950/90 backdrop-blur-sm sticky top-0 z-10"
+      class="shrink-0 flex items-center justify-between px-8 py-4 border-b border-neutral-800  backdrop-blur-sm sticky top-0 z-10"
     >
       <h1 class="text-lg font-semibold text-neutral-100">Вакансии</h1>
 
@@ -52,7 +52,7 @@
     </div>
 
     <div
-      class="absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-neutral-950 to-transparent pointer-events-none"
+      class="absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-neutral-900 to-transparent pointer-events-none"
     />
   </div>
 

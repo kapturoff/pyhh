@@ -21,7 +21,7 @@
       }"
     ></div>
 
-    <div class="relative z-10 border border-[#333] bg-[#0b0b0b] text-white text-[16px] text-center">
+    <div class="relative z-10 border border-[#333] bg-[#0f0f0f] text-white text-[16px] text-center">
       <slot />
     </div>
   </component>

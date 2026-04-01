@@ -1,7 +1,7 @@
 <template>
   <Modal v-model="isOpen" container-class="w-full max-w-7xl h-[88vh]">
     <div
-      class="shrink-0 flex items-start gap-x-4 px-6 py-4 border-b border-neutral-800 bg-neutral-950/90 backdrop-blur-sm"
+      class="shrink-0 flex items-start gap-x-4 px-6 py-4 border-b border-neutral-800 bg-neutral-900 backdrop-blur-sm"
     >
       <ScoreBadge :score="vacancy.score" />
 

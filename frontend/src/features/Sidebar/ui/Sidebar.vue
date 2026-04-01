@@ -1,10 +1,11 @@
 <template>
+  <!-- class="bg-linear-to-t from-neutral-950/10 to-neutral-900 shrink-0 w-64 h-full px-1 flex flex-col py-6 shadow-xl z-10 border-r border-neutral-900" -->
   <aside
-    class="bg-neutral-950 shrink-0 w-64 h-full px-1 flex flex-col py-6 shadow-xl border-r border-neutral-900"
+  class="bg-neutral-900 shrink-0 w-64 h-full px-1 flex flex-col py-6 shadow-xl z-10 border-r border-neutral-900"
   >
     <router-link to="/" class="flex items-center justify-center mt-6 mb-6 group/logo">
       <span
-        class="group-hover/logo:filter-[drop-shadow(0_0_10px_#f0f0f0F0) filter-[drop-shadow(0_0_10px_#f0f0f0D0)] transition-[filter] text-3xl font-light bg-linear-to-r from-neutral-300 to-neutral-500 bg-clip-text text-transparent"
+        class="group-hover/logo:filter-[drop-shadow(0_0_10px_#fff)] filter-[drop-shadow(0_0_10px_#f0f0f0D0)] transition-[filter] text-3xl font-light bg-linear-to-r from-neutral-200 to-neutral-400 bg-clip-text text-transparent"
       >
         py
       </span>
@@ -24,10 +25,10 @@
         <li v-for="(item, idx) in navItems" :key="idx">
           <RouterLink
             :to="item.href"
-            class="flex font-medium items-center py-1.5 px-4 rounded-md transition hover:bg-neutral-900/50"
+            class="flex font-medium items-center py-1.5 px-5 rounded-md transition hover:bg-neutral-950/40"
             :class="{
               'text-emerald-400': isActive(item),
-              'text-neutral-600 hover:text-neutral-200': !isActive(item),
+              'text-neutral-500 hover:text-neutral-200': !isActive(item),
             }"
           >
             <component :is="item.icon" :size="16" />

@@ -1,7 +1,7 @@
 <template>
   <div class="h-full flex flex-col overflow-hidden">
     <div
-      class="shrink-0 flex items-center justify-between px-8 py-4 border-b border-neutral-800 bg-neutral-950/90 backdrop-blur-sm sticky top-0 z-10"
+      class="shrink-0 flex items-center justify-between px-8 py-2.5 shadow-lg shadow-neutral-950/10 border-b border-neutral-800 bg-neutral-900 backdrop-blur-sm sticky top-0 z-10"
     >
       <h1 class="text-lg font-semibold text-neutral-100">Настройки</h1>
 
