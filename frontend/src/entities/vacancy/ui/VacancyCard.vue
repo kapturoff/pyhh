@@ -67,6 +67,13 @@
           {{ vacancy.matched_phrases_count }}
           {{ pluralizeMatches(vacancy.matched_phrases_count) }}
         </span>
+
+        <span
+          v-if="vacancy.correlation_score != null"
+          class="text-xs text-neutral-600"
+        >
+          · {{ vacancy.correlation_score }}%
+        </span>
       </div>
     </div>
   </article>

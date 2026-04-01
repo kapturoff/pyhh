@@ -91,12 +91,21 @@
           >
             <p class="text-xs uppercase tracking-wide text-neutral-600 mb-2">Совпадений с резюме</p>
 
-            <p class="text-2xl font-bold text-neutral-200 tabular-nums">
-              {{ vacancy.matched_phrases_count }}
-              <span class="text-sm font-normal text-neutral-500 ml-1">
-                {{ pluralizeMatches(vacancy.matched_phrases_count) }}
+            <div class="flex items-baseline gap-x-3">
+              <p class="text-2xl font-bold text-neutral-200 tabular-nums">
+                {{ vacancy.matched_phrases_count }}
+                <span class="text-sm font-normal text-neutral-500 ml-1">
+                  {{ pluralizeMatches(vacancy.matched_phrases_count) }}
+                </span>
+              </p>
+
+              <span
+                v-if="vacancy.correlation_score != null"
+                class="text-lg font-semibold text-neutral-400 tabular-nums"
+              >
+                {{ vacancy.correlation_score }}%
               </span>
-            </p>
+            </div>
           </div>
 
           <div v-if="vacancy.keywords_to_add?.length" class="border-t border-neutral-800/60 pt-5">

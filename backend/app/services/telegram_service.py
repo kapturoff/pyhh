@@ -38,40 +38,45 @@ def _build_message(vacancy: "Vacancy") -> str:
 
     Структура:
       🔍 Название (жирное)
-      ⭐ Общая оценка
+      ⭐ Оценка вакансии
+      🎯 Оценка соответствия (если есть)
       📄 Резюме (если найдено)
-      ✅ Плюсы
-      ❌ Минусы
-      🔑 Ключевые слова для резюме
+      base_info
+      ✅ Плюсы (quote-блок с нумерацией)
+      ❌ Минусы (quote-блок с нумерацией)
+      🔑 Ключевые слова для резюме (quote-блок с нумерацией)
       🔗 Ссылка на вакансию
     """
 
     lines: list[str] = [
         f"🔍 *{_escape_md(vacancy.title)}*",
-        f"⭐ Оценка: *{int(vacancy.score or 0)}/100*",
+        f"⭐ Оценка вакансии: *{int(vacancy.score or 0)}/100*",
     ]
+
+    if vacancy.correlation_score is not None:
+        lines.append(f"🎯 Оценка соответствия: *{int(vacancy.correlation_score)}%*")
 
     if vacancy.related_resume_obj:
         lines.append(f"📄 Резюме: _{_escape_md(vacancy.related_resume_obj.name)}_")
 
     if vacancy.base_info:
         lines.append("")
-        lines.append(_escape_md(vacancy.base_info))
+        lines.append(f"> {_escape_md(vacancy.base_info).replace('\n', '\n> ')}")
 
     if vacancy.pros:
         lines.append("")
         lines.append("✅ *Плюсы:*")
-        lines.extend(f"  • {_escape_md(p)}" for p in vacancy.pros)
+        lines.extend(f">{i + 1}\\. {_escape_md(p)}" for i, p in enumerate(vacancy.pros))
 
     if vacancy.cons:
         lines.append("")
         lines.append("❌ *Минусы:*")
-        lines.extend(f"  • {_escape_md(c)}" for c in vacancy.cons)
+        lines.extend(f">{i + 1}\\. {_escape_md(c)}" for i, c in enumerate(vacancy.cons))
 
     if vacancy.keywords_to_add:
         lines.append("")
         lines.append("🔑 *Добавить в резюме:*")
-        lines.extend(f"  • {_escape_md(k)}" for k in vacancy.keywords_to_add)
+        lines.extend(f">{i + 1}\\. {_escape_md(k)}" for i, k in enumerate(vacancy.keywords_to_add))
 
     # Экранируем точку в URL — она тоже специальный символ в MarkdownV2.
     lines.append("")

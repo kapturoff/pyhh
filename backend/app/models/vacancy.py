@@ -66,6 +66,9 @@ class Vacancy(Base):
     # Итоговая оценка вакансии (0–100), проставляется Ollama на шаге scored.
     score: Mapped[float | None] = mapped_column(Float, nullable=True)
 
+    # Оценка соответствия резюме вакансии (0–100), из DetailedMatch.score на шаге detailed.
+    correlation_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+
     # Краткая сводка: компания, город, зарплата и т.п. (plain text / markdown).
     base_info: Mapped[str] = mapped_column(Text, nullable=False, default="")
 

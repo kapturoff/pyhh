@@ -65,8 +65,8 @@ class DetailedMatch(BaseModel):
         description="Конкретные примеры из опыта, которые стоит описать в резюме (может быть пустым)",
     )
     score: int = Field(ge=0, le=100, description="Итоговая оценка соответствия резюме вакансии (0-100)")
-    pros: list[str] = Field(min_length=2, max_length=4, description="Плюсы вакансии (2-4 пункта)")
-    cons: list[str] = Field(min_length=2, max_length=4, description="Минусы вакансии (2-4 пункта)")
+    pros: list[str] = Field(min_length=2, max_length=5, description="Плюсы вакансии (2-4 пункта)")
+    cons: list[str] = Field(min_length=2, max_length=5, description="Минусы вакансии (2-4 пункта)")
 
     @field_validator("score", "matched_phrases_count", "unmatched_phrases_count", mode="before")
     @classmethod

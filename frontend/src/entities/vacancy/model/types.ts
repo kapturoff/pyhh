@@ -8,6 +8,7 @@ export interface Vacancy {
   is_archived: boolean;
   related_resume?: string;
   matched_phrases_count?: number;
+  correlation_score?: number;
   keywords_to_add?: string[];
   experience_examples_to_add?: string[];
   pros?: string[];

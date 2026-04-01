@@ -90,10 +90,14 @@ class OllamaService:
         компании, бонусам, тону оформления и дополнительным инструкциям.
         """
 
-        user_message = SCORE_VACANCY_USER.format(
+        system_prompt_message = SCORE_VACANCY_SYSTEM.format(
             technologies=self._technologies,
             vacancy_text=vacancy_text,
             llm_instructions_section=self._llm_instructions_section,
+        )
+
+        user_prompt_message = SCORE_VACANCY_USER.format(
+            vacancy_text=vacancy_text,
         )
 
         async with _semaphore:
@@ -101,8 +105,8 @@ class OllamaService:
                 lambda: self._client.chat(
                     model=self._model,
                     messages=[
-                        {"role": "system", "content": SCORE_VACANCY_SYSTEM},
-                        {"role": "user", "content": user_message},
+                        {"role": "system", "content": system_prompt_message},
+                        {"role": "user", "content": user_prompt_message},
                     ],
                     format=VacancyScore.model_json_schema(),
                     options={"temperature": 0},
@@ -147,6 +151,10 @@ class OllamaService:
         Запускается только для вакансий с найденным подходящим резюме.
         """
 
+        system_message = DETAILED_MATCH_SYSTEM.format(
+            technologies=self._technologies,
+        )
+
         user_message = DETAILED_MATCH_USER.format(
             cv_text=cv_text,
             vacancy_text=vacancy_text,
@@ -157,7 +165,7 @@ class OllamaService:
                 lambda: self._client.chat(
                     model=self._model,
                     messages=[
-                        {"role": "system", "content": DETAILED_MATCH_SYSTEM},
+                        {"role": "system", "content": system_message},
                         {"role": "user", "content": user_message},
                     ],
                     format=DetailedMatch.model_json_schema(),

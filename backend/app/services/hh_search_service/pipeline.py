@@ -283,6 +283,7 @@ async def _step_detailed(vacancy_id: int, ollama: OllamaService) -> str:
         v.experience_examples_to_add = result.experience_examples_to_add
         v.pros = result.pros
         v.cons = result.cons
+        v.correlation_score = result.score
         v.status = VacancyStatus.detailed
         db.commit()
     finally:
